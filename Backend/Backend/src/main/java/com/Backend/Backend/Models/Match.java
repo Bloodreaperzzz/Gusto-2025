@@ -1,6 +1,8 @@
 package com.Backend.Backend.Models;
 
 
+import com.Backend.Backend.Models.Enums.Gender;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,13 +19,15 @@ import java.time.LocalDateTime;
 public abstract class Match {
     @Id
     private String id;
-
+    private int day;
     private String sportId;
     private String teamAId;
     private String teamBId;
     private LocalDateTime startTime;
-    private String status;
-    private String winnerTeadID;
+    private MatchStatus status=MatchStatus.NOT_STARTED;
+    private String winnerTeamID;
+    private Gender gender;
+
 
 
 }
