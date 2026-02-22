@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 public class Tennis_set {
     private int team1games;
     private int team2games;
-    private boolean tieBreakPlayed;
+    private boolean tieBreakPlayed=false;
     private int tieBreakTeam1Points;
     private int tieBreakTeam2Points;
     private int winner;
-    private MatchStatus set_status;
+    private MatchStatus set_status=MatchStatus.NOT_STARTED;
 }
