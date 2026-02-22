@@ -4,6 +4,7 @@ import com.Backend.Backend.Models.Match;
 import com.Backend.Backend.Models.Match_formats.Volleyball.Volleyball_match;
 import com.Backend.Backend.Models.Match_formats.Volleyball.VolleyballSet;
 import com.Backend.Backend.Repository.MatchRepository;
+import com.Backend.Backend.Models.Enums.MatchStatus; // Added import
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,7 @@ public class Volleyball_match_test {
         Volleyball_match match = createMatch();
         match.startMatch();
 
-        assertEquals("IN_PROGRESS", match.getStatus());
+        assertEquals(MatchStatus.IN_PROGRESS, match.getStatus());
         assertEquals(1, match.getSets().size());
         assertEquals(1, match.getSets().get(0).getSetNumber());
         assertFalse(match.getSets().get(0).isFinished());
@@ -74,7 +75,7 @@ public class Volleyball_match_test {
     @Test
     void testFifthSetTargetIsFifteen() {
         Volleyball_match match = createMatch();
-        match.setKnockout(true); // Must be set BEFORE startMatch
+        match.setKnockout(true);
         match.startMatch();
 
         // 1. Team A wins 2 sets (Sets 1 and 2)
@@ -85,12 +86,10 @@ public class Volleyball_match_test {
         winSet(match, "TEAM_BETA");
         winSet(match, "TEAM_BETA");
 
-        // Now it should be 2-2, and Set 5 should exist
         assertEquals(5, match.getSets().size(), "Match should have progressed to the 5th set");
         assertEquals(5, match.getSets().get(4).getSetNumber());
 
         // 3. Play 5th set (Target 15)
-        // Simulate points up to 14-14
         for (int i = 0; i < 14; i++) {
             match.addPoint("TEAM_ALPHA");
             match.addPoint("TEAM_BETA");
@@ -101,7 +100,7 @@ public class Volleyball_match_test {
 
         match.addPoint("TEAM_ALPHA"); // 16-14
         assertTrue(match.getSets().get(4).isFinished());
-        assertEquals("COMPLETED", match.getStatus());
+        assertEquals(MatchStatus.COMPLETED, match.getStatus());
         assertEquals("TEAM_ALPHA", match.getWinnerTeamID());
     }
 
@@ -133,7 +132,7 @@ public class Volleyball_match_test {
         Volleyball_match vRetrieved = (Volleyball_match) retrieved;
         assertEquals(1, vRetrieved.getSets().size());
         assertEquals(2, vRetrieved.getSets().get(0).getScoreA());
-        assertEquals("IN_PROGRESS", vRetrieved.getStatus());
+        assertEquals(MatchStatus.IN_PROGRESS, vRetrieved.getStatus());
     }
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
@@ -142,7 +141,7 @@ public class Volleyball_match_test {
         Volleyball_match match = new Volleyball_match();
         match.setTeamAId("TEAM_ALPHA");
         match.setTeamBId("TEAM_BETA");
-        match.setStatus("NOT_STARTED");
+        match.setStatus(MatchStatus.NOT_STARTED); // Set initial enum
         match.setStartTime(LocalDateTime.now());
         return match;
     }
@@ -153,15 +152,10 @@ public class Volleyball_match_test {
         return match;
     }
 
-    /**
-     * Corrected Helper: Focuses on the currently active set specifically
-     */
     private void winSet(Volleyball_match match, String winnerId) {
-        // Capture the specific set we want to finish
         int currentSetIndex = match.getSets().size() - 1;
         VolleyballSet currentSet = match.getSets().get(currentSetIndex);
 
-        // Add points ONLY until this specific set object reports it is finished
         while (!currentSet.isFinished()) {
             match.addPoint(winnerId);
         }

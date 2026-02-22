@@ -1,6 +1,7 @@
 package com.Backend.Backend.Models.Match_formats.Kabaddi;
 
 import com.Backend.Backend.Models.Match;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -30,15 +31,18 @@ public class Kabaddi_match extends Match {
         if (this.phase != KabaddiPhase.PRE_MATCH) {
             throw new IllegalStateException("Match has already started.");
         }
-        if (!"NOT_STARTED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.NOT_STARTED) {
             throw new IllegalStateException("Match is not in scheduled state.");
         }
         this.phase = KabaddiPhase.FIRST_HALF;
-        this.setStatus("IN_PROGRESS");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.IN_PROGRESS);
     }
 
     public void advancePhase() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         switch (this.phase) {
@@ -51,7 +55,8 @@ public class Kabaddi_match extends Match {
     }
 
     public void addPoints(String teamId, int points) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         validatePointEntry(points);
@@ -67,7 +72,8 @@ public class Kabaddi_match extends Match {
 
     // Record a single tiebreaker raid result for a team
     public void recordTiebreakerRaid(String teamId, int pointsScored) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.phase != KabaddiPhase.TIEBREAKER) {
@@ -109,7 +115,8 @@ public class Kabaddi_match extends Match {
             return; // stays in TIEBREAKER phase for another round
         }
 
-        this.setStatus("COMPLETED");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.COMPLETED);
         this.phase = KabaddiPhase.FINISHED;
         this.setWinnerTeamID(
                 tiebreakerPointsA > tiebreakerPointsB
@@ -119,7 +126,8 @@ public class Kabaddi_match extends Match {
     }
 
     public void correctScore(String teamId, int newTotalPoints) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (newTotalPoints < 0) {
@@ -137,7 +145,8 @@ public class Kabaddi_match extends Match {
     }
 
     public void correctTiebreakerScore(String teamId, int newPoints, int newRaidCount) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (this.phase != KabaddiPhase.TIEBREAKER) {
@@ -163,7 +172,8 @@ public class Kabaddi_match extends Match {
     }
 
     public void finalizeMatch() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.phase != KabaddiPhase.SECOND_HALF) {
@@ -176,7 +186,8 @@ public class Kabaddi_match extends Match {
             return;
         }
 
-        this.setStatus("COMPLETED");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.COMPLETED);
         this.phase = KabaddiPhase.FINISHED;
 
         if (pointsA > pointsB) {
@@ -184,7 +195,6 @@ public class Kabaddi_match extends Match {
         } else if (pointsB > pointsA) {
             this.setWinnerTeamID(this.getTeamBId());
         }
-        // winnerTeamID stays null for a league draw
     }
 
     private void validatePointEntry(int points) {

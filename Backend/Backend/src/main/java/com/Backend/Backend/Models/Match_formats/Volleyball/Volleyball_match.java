@@ -1,6 +1,7 @@
 package com.Backend.Backend.Models.Match_formats.Volleyball;
 
 import com.Backend.Backend.Models.Match;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import java.util.ArrayList;
@@ -17,17 +18,20 @@ public class Volleyball_match extends Match {
     private int setsWonB = 0;
 
     public void startMatch() {
-        if (!"NOT_STARTED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.NOT_STARTED) {
             throw new IllegalStateException("Match is not in scheduled state.");
         }
         // Create the first set on start
         VolleyballSet firstSet = new VolleyballSet(1, 0, 0, false);
         sets.add(firstSet);
-        this.setStatus("IN_PROGRESS");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.IN_PROGRESS);
     }
 
     public void addPoint(String teamId) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
 
@@ -45,7 +49,8 @@ public class Volleyball_match extends Match {
     }
 
     public void correctSetScore(int setNumber, int scoreA, int scoreB) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (scoreA < 0 || scoreB < 0) {
@@ -69,10 +74,12 @@ public class Volleyball_match extends Match {
     }
 
     private void checkSetCompletion(VolleyballSet set) {
+        // Standard Volleyball: Deciding set (3rd for League, 5th for Knockout) is to 15 points
         int targetPoints = (set.getSetNumber() == getMaxSets()) ? 15 : 25;
         int sA = set.getScoreA();
         int sB = set.getScoreB();
 
+        // Win condition: reach target points AND lead by at least 2
         boolean teamAWins = sA >= targetPoints && (sA - sB) >= 2;
         boolean teamBWins = sB >= targetPoints && (sB - sA) >= 2;
 
@@ -92,10 +99,12 @@ public class Volleyball_match extends Match {
         int setsToWin = knockout ? 3 : 2;
 
         if (setsWonA == setsToWin) {
-            this.setStatus("COMPLETED");
+            // Updated: String to Enum set
+            this.setStatus(MatchStatus.COMPLETED);
             this.setWinnerTeamID(this.getTeamAId());
         } else if (setsWonB == setsToWin) {
-            this.setStatus("COMPLETED");
+            // Updated: String to Enum set
+            this.setStatus(MatchStatus.COMPLETED);
             this.setWinnerTeamID(this.getTeamBId());
         } else {
             // Match not over, create next set
@@ -116,6 +125,4 @@ public class Volleyball_match extends Match {
     private int getMaxSets() {
         return knockout ? 5 : 3;
     }
-
-
 }

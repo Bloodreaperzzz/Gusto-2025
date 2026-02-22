@@ -1,6 +1,7 @@
 package com.Backend.Backend.Models.Match_formats.Football;
 
 import com.Backend.Backend.Models.Match;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -30,16 +31,19 @@ public class Football_match extends Match {
         if (this.currentPhase != MatchPhase.PRE_MATCH) {
             throw new IllegalStateException("Match has already started.");
         }
-        if (!"NOT_STARTED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.NOT_STARTED) {
             throw new IllegalStateException("Match is not in scheduled state.");
         }
         this.currentPhase = MatchPhase.FIRST_HALF;
-        this.setStatus("IN_PROGRESS");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.IN_PROGRESS);
     }
 
     // Advance phase manually (FIRST_HALF -> HALF_TIME -> SECOND_HALF)
     public void advancePhase() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         switch (this.currentPhase) {
@@ -53,7 +57,8 @@ public class Football_match extends Match {
 
     // Record a goal with phase validation
     public void recordGoal(String teamId) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         // Goals can only be scored during active play phases
@@ -75,7 +80,8 @@ public class Football_match extends Match {
 
     // Correction method for admin misclicks
     public void correctScore(int goalsA, int goalsB) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (goalsA < 0 || goalsB < 0) {
@@ -102,7 +108,8 @@ public class Football_match extends Match {
 
     // State machine for match finalization
     public void finalizeMatch() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        // Updated: String to Enum check
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.currentPhase != MatchPhase.SECOND_HALF
@@ -129,7 +136,8 @@ public class Football_match extends Match {
         }
 
         // 4. Finalize
-        this.setStatus("COMPLETED");
+        // Updated: String to Enum set
+        this.setStatus(MatchStatus.COMPLETED);
         this.currentPhase = MatchPhase.FULL_TIME;
         determineWinner();
     }
@@ -145,6 +153,6 @@ public class Football_match extends Match {
         } else if (goalsB > goalsA) {
             this.setWinnerTeamID(this.getTeamBId());
         }
-        // winnerTeamID stays null for a league draw — this is valid
+        // winnerTeamID stays null for a league draw
     }
 }

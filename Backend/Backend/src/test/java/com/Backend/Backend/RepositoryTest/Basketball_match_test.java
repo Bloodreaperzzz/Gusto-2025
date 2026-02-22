@@ -1,7 +1,9 @@
 package com.Backend.Backend.RepositoryTest;
 
+import com.Backend.Backend.Models.Match;
 import com.Backend.Backend.Models.Match_formats.Basketball.Basketball_match;
 import com.Backend.Backend.Repository.MatchRepository;
+import com.Backend.Backend.Models.Enums.MatchStatus; // Added import
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +32,7 @@ public class Basketball_match_test {
         match.startMatch();
 
         assertEquals(1, match.getCurrentQuarter());
-        assertEquals("IN_PROGRESS", match.getStatus());
+        assertEquals(MatchStatus.IN_PROGRESS, match.getStatus());
     }
 
     @Test
@@ -43,7 +45,7 @@ public class Basketball_match_test {
     @Test
     void testCannotStartMatchWithWrongStatus() {
         Basketball_match match = createMatch();
-        match.setStatus("IN_PROGRESS");
+        match.setStatus(MatchStatus.IN_PROGRESS);
         assertThrows(IllegalStateException.class, match::startMatch);
     }
 
@@ -133,7 +135,7 @@ public class Basketball_match_test {
         match.addPoints("IIT_K", 3);
         match.finalizeMatch();
 
-        assertEquals("COMPLETED", match.getStatus());
+        assertEquals(MatchStatus.COMPLETED, match.getStatus());
         assertEquals("IIT_K", match.getWinnerTeamID());
     }
 
@@ -143,7 +145,7 @@ public class Basketball_match_test {
         match.addPoints("IIT_B", 3);
         match.finalizeMatch();
 
-        assertEquals("COMPLETED", match.getStatus());
+        assertEquals(MatchStatus.COMPLETED, match.getStatus());
         assertEquals("IIT_B", match.getWinnerTeamID());
     }
 
@@ -156,7 +158,7 @@ public class Basketball_match_test {
         assertTrue(match.isOvertime());
         assertEquals(2, match.getCurrentQuarter());
         assertNull(match.getWinnerTeamID());
-        assertEquals("IN_PROGRESS", match.getStatus());
+        assertEquals(MatchStatus.IN_PROGRESS, match.getStatus());
     }
 
     @Test
@@ -169,7 +171,7 @@ public class Basketball_match_test {
 
         assertEquals(6, match.getCurrentQuarter());
         assertNull(match.getWinnerTeamID());
-        assertEquals("IN_PROGRESS", match.getStatus());
+        assertEquals(MatchStatus.IN_PROGRESS, match.getStatus());
     }
 
     @Test
@@ -180,7 +182,7 @@ public class Basketball_match_test {
         match.addPoints("IIT_K", 3); // break the tie
         match.finalizeMatch();
 
-        assertEquals("COMPLETED", match.getStatus());
+        assertEquals(MatchStatus.COMPLETED, match.getStatus());
         assertEquals("IIT_K", match.getWinnerTeamID());
     }
 
@@ -238,7 +240,7 @@ public class Basketball_match_test {
                 .findById(match.getId())
                 .orElseThrow();
 
-        assertEquals("COMPLETED", retrieved.getStatus());
+        assertEquals(MatchStatus.COMPLETED, retrieved.getStatus());
         assertEquals("IIT_K", retrieved.getWinnerTeamID());
         assertEquals(5, retrieved.getScoreA());
         assertEquals(2, retrieved.getScoreB());
@@ -250,7 +252,7 @@ public class Basketball_match_test {
         Basketball_match match = new Basketball_match();
         match.setTeamAId("IIT_K");
         match.setTeamBId("IIT_B");
-        match.setStatus("NOT_STARTED");
+        match.setStatus(MatchStatus.NOT_STARTED);
         match.setStartTime(LocalDateTime.now());
         return match;
     }

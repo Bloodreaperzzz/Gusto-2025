@@ -1,6 +1,7 @@
 package com.Backend.Backend.Models.Match_formats.Basketball;
 
 import com.Backend.Backend.Models.Match;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -14,20 +15,24 @@ public class Basketball_match extends Match {
     private boolean isOvertime = false;
 
     public void startMatch() {
-        if (!"NOT_STARTED".equals(this.getStatus())) {
+        // Updated to use Enum
+        if (this.getStatus() != MatchStatus.NOT_STARTED) {
             throw new IllegalStateException("Match cannot be started. Current status: " + this.getStatus());
         }
         this.currentQuarter = 1;
-        this.setStatus("IN_PROGRESS");
+        this.setStatus(MatchStatus.IN_PROGRESS);
     }
 
     public void addPoints(String teamId, int points) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
-            throw new IllegalStateException("Match is not in progress. Current status: " + this.getStatus());
+        // Updated to use Enum
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress.");
         }
-        if (points != 1 && points != 2 && points != 3) {
+        // Basketball only allows 1 (free throw), 2 (field goal), or 3 points
+        if (points < 1 || points > 3) {
             throw new IllegalArgumentException("Invalid basketball points. Must be 1, 2, or 3.");
         }
+
         if (teamId.equals(this.getTeamAId())) {
             scoreA += points;
         } else if (teamId.equals(this.getTeamBId())) {
@@ -38,9 +43,10 @@ public class Basketball_match extends Match {
     }
 
     public void nextQuarter() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
+        // Prevent moving past 4th quarter without checking for OT
         if (currentQuarter >= 4 && !isOvertime) {
             throw new IllegalStateException("Regular quarters over. Call finalizeMatch() to check for overtime.");
         }
@@ -48,24 +54,24 @@ public class Basketball_match extends Match {
     }
 
     public void finalizeMatch() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
-        if (isOvertime && scoreA == scoreB) {
-            this.currentQuarter++;
-            return;
-        }
+
+        // Handle Tie: If scores are equal, move to Overtime
         if (scoreA == scoreB) {
             this.isOvertime = true;
-            this.currentQuarter++;
+            this.currentQuarter++; // Increments to 5 (OT1), 6 (OT2), etc.
             return;
         }
-        this.setStatus("COMPLETED");
+
+        // If not a tie, finish the match
+        this.setStatus(MatchStatus.COMPLETED);
         this.setWinnerTeamID(scoreA > scoreB ? this.getTeamAId() : this.getTeamBId());
     }
 
     public void correctScore(int newScoreA, int newScoreB) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (newScoreA < 0 || newScoreB < 0) {

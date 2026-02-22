@@ -1,6 +1,7 @@
 package com.Backend.Backend.Models.Match_formats.Cricket;
 
 import com.Backend.Backend.Models.Match;
+import com.Backend.Backend.Models.Enums.MatchStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -40,18 +41,18 @@ public class Cricket_match extends Match {
         if (this.phase != CricketPhase.PRE_MATCH) {
             throw new IllegalStateException("Match has already started.");
         }
-        if (!"NOT_STARTED".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.NOT_STARTED) {
             throw new IllegalStateException("Match is not in scheduled state.");
         }
         if (this.totalOvers <= 0) {
             throw new IllegalStateException("Total overs must be set before starting.");
         }
         this.phase = CricketPhase.FIRST_INNINGS;
-        this.setStatus("IN_PROGRESS");
+        this.setStatus(MatchStatus.IN_PROGRESS);
     }
 
     public void switchInnings() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.phase != CricketPhase.FIRST_INNINGS) {
@@ -61,7 +62,7 @@ public class Cricket_match extends Match {
     }
 
     public void startSecondInnings() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.phase != CricketPhase.INNINGS_BREAK) {
@@ -71,7 +72,7 @@ public class Cricket_match extends Match {
     }
 
     public void addRuns(String teamId, int runs) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (runs < 0) {
@@ -100,7 +101,7 @@ public class Cricket_match extends Match {
     }
 
     public void addBall(String teamId) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         validateActiveInningsPhase();
@@ -128,7 +129,7 @@ public class Cricket_match extends Match {
     }
 
     public void addWicket(String teamId) {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         validateActiveInningsPhase();
@@ -159,7 +160,6 @@ public class Cricket_match extends Match {
         }
     }
 
-    // Auto-end innings if overs complete or all out
     private void checkInningsComplete(int balls, int wickets, int runs, boolean isFirstInnings) {
         int maxBalls = totalOvers * 6;
         boolean oversComplete = balls >= maxBalls;
@@ -170,7 +170,6 @@ public class Cricket_match extends Match {
             return;
         }
 
-        // Second innings: also check if target is chased
         if (!isFirstInnings) {
             boolean targetChased = runs > runsA;
             if (oversComplete || allOut || targetChased) {
@@ -179,7 +178,8 @@ public class Cricket_match extends Match {
         }
     }
 
-    // Super over methods
+    // ─── Super over methods ─────────────────────────────────────────────────────
+
     private void addSuperOverRuns(String teamId, int runs) {
         if (teamId.equals(this.getTeamAId())) this.superOverRunsA += runs;
         else if (teamId.equals(this.getTeamBId())) this.superOverRunsB += runs;
@@ -187,6 +187,11 @@ public class Cricket_match extends Match {
     }
 
     private void addSuperOverBall(String teamId) {
+        // Validation added to Super Over logic
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress.");
+        }
+
         if (teamId.equals(this.getTeamAId())) {
             if (superOverBallsA >= SUPER_OVER_BALLS) {
                 throw new IllegalStateException("Team A super over is complete.");
@@ -197,7 +202,6 @@ public class Cricket_match extends Match {
                 throw new IllegalStateException("Team B super over is complete.");
             }
             this.superOverBallsB++;
-            // Auto finalize when both teams complete super over
             if (superOverBallsA >= SUPER_OVER_BALLS && superOverBallsB >= SUPER_OVER_BALLS) {
                 finalizeSuperOver();
             }
@@ -207,6 +211,9 @@ public class Cricket_match extends Match {
     }
 
     private void addSuperOverWicket(String teamId) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
+            throw new IllegalStateException("Match is not in progress.");
+        }
         if (teamId.equals(this.getTeamAId())) {
             this.superOverWicketsA++;
         } else if (teamId.equals(this.getTeamBId())) {
@@ -217,18 +224,17 @@ public class Cricket_match extends Match {
     }
 
     private void finalizeSuperOver() {
-        this.setStatus("COMPLETED");
+        this.setStatus(MatchStatus.COMPLETED);
         this.phase = CricketPhase.FINISHED;
         if (superOverRunsA > superOverRunsB) {
             this.setWinnerTeamID(this.getTeamAId());
         } else if (superOverRunsB > superOverRunsA) {
             this.setWinnerTeamID(this.getTeamBId());
         }
-        // Extremely rare but if still tied, no winner set
     }
 
     public void correctScore(String teamId, int runs, int wickets, int balls) {
-        if ("COMPLETED".equals(this.getStatus())) {
+        if (this.getStatus() == MatchStatus.COMPLETED) {
             throw new IllegalStateException("Cannot correct score of a completed match.");
         }
         if (runs < 0 || wickets < 0 || balls < 0) {
@@ -253,20 +259,19 @@ public class Cricket_match extends Match {
     }
 
     public void finalizeMatch() {
-        if (!"IN_PROGRESS".equals(this.getStatus())) {
+        if (this.getStatus() != MatchStatus.IN_PROGRESS) {
             throw new IllegalStateException("Match is not in progress.");
         }
         if (this.phase != CricketPhase.SECOND_INNINGS) {
             throw new IllegalStateException("Cannot finalize match during phase: " + this.phase);
         }
 
-        // Tie in knockout -> super over
         if (runsA == runsB && knockout) {
             this.phase = CricketPhase.SUPER_OVER;
             return;
         }
 
-        this.setStatus("COMPLETED");
+        this.setStatus(MatchStatus.COMPLETED);
         this.phase = CricketPhase.FINISHED;
 
         if (runsA > runsB) {
@@ -274,7 +279,6 @@ public class Cricket_match extends Match {
         } else if (runsB > runsA) {
             this.setWinnerTeamID(this.getTeamBId());
         }
-        // winnerTeamID stays null for a league draw
     }
 
     private void validateActiveInningsPhase() {
