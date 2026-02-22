@@ -24,7 +24,7 @@ public class Sport {
     private String description;
     private String rulebookUrl;
     private int minMembers;
-    private int maxMembers;// URL to the PDF in your frontend/S3
+    private int maxMembers;
     private String venue;
     private String Coodinator;
     private String Co_Coordinator;
