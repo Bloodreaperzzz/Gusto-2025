@@ -22,8 +22,8 @@ public abstract class Match {
     private String teamAId;
     private String teamBId;
     private LocalDateTime startTime;
-    private String status;
-    private String winnerTeadID;
+    private String status = "NOT_STARTED";
+    private String winnerTeamID;
 
 
 }
