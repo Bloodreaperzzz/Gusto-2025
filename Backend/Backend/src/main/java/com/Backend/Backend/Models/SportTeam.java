@@ -7,7 +7,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.List;
 @Data
 @Document(collection = "teams")
-public class Sport_team {
+public class SportTeam {
     @Id
     private String id;
     private String collegeId;
